@@ -1,0 +1,577 @@
+body {
+    font-family: 'Inter', 'Noto Sans SC', sans-serif;
+    color: #e0e0e0;
+}
+.tooltip {
+    position: absolute;
+    text-align: center;
+    padding: 8px;
+    font: 12px sans-serif;
+    background: rgba(40, 40, 40, 0.9);
+    border: 1px solid #666;
+    border-radius: 8px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 10;
+}
+.graticule {
+    fill: none;
+    stroke: #4a5568;
+    stroke-width: 0.5px;
+    stroke-opacity: 0.7;
+}
+.land {
+    fill: #3a4a31; /* Darker land */
+    stroke: #65a30d; /* Brighter stroke */
+    stroke-width: 0.5px;
+}
+.storm-track {
+    fill: none;
+    stroke-width: 2.5px;
+}
+.forecast-track {
+     fill: none;
+     stroke-width: 2.5px;
+     stroke-opacity: 0.8;
+     stroke-dasharray: 4 4;
+}
+.forecast-cone {
+    fill: #3b82f6;
+    stroke: #93c5fd;
+    stroke-width: 1px;
+    stroke-dasharray: 6 4;
+    stroke-opacity: 0.45;
+    fill-opacity: 0.22;
+}
+.forecast-point-label {
+    fill: white;
+    font-size: 10px;
+    font-weight: bold;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: black;
+    stroke-width: 2px;
+    stroke-linecap: butt;
+    stroke-linejoin: miter;
+}
+/* [新增] 副热带高压：淡橙色半透明区域，作为背景信息存在，不抢路径的视觉重心 */
+/* [修改] 副高改为"588 线"画法：明确的橙色边界 + 淡橙填充 + 内部 592 线，
+   不再用径向渐变糊成一片，位置和大小按 500 hPa 588 dagpm 等值线的真实包络绘制 */
+.subtropical-high {
+    fill: #f97316;
+    fill-opacity: 0.16;
+    stroke: none;
+    pointer-events: none;
+}
+.subtropical-high-edge {
+    fill: none;
+    stroke: #fb923c;
+    stroke-width: 1.7px;
+    stroke-opacity: 0.9;
+    stroke-linejoin: round;
+    pointer-events: none;
+    filter: drop-shadow(0 0 3px rgba(251, 146, 60, 0.35));
+}
+.subtropical-high-inner {
+    fill: none;
+    stroke: #fdba74;
+    stroke-width: 0.9px;
+    stroke-opacity: 0.5;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+.subtropical-high-label {
+    fill: #fed7aa;
+    font-weight: 600;
+    text-anchor: middle;
+    letter-spacing: 0.14em;
+    paint-order: stroke;
+    stroke: rgba(15, 23, 42, 0.75);
+    opacity: 0.92;
+    pointer-events: none;
+    user-select: none;
+}
+.wind-radii {
+    stroke: #ffffff;
+    stroke-width: 0.7px;
+    stroke-opacity: 0.6;
+    fill-opacity: 0.4;
+}
+.axis path, .axis line {
+    stroke: #6b7280;
+}
+.axis text {
+    fill: #d1d5db;
+}
+.axis-title {
+    fill: #9ca3af;
+    font-size: 11px;
+}
+.isobar {
+    fill: none;
+    stroke: #fde047;
+    stroke-width: 1px;
+    stroke-opacity: 0.62;
+}
+.isobar-low {
+    fill: none;
+    stroke: #67e8f9;
+    stroke-width: 1px;
+    stroke-opacity: 0.62;
+}
+/* 每 20 hPa 一条主线（1000 / 1020 / 1040 …），与真实地面天气图的层次一致 */
+.isobar.isobar-major,
+.isobar-low.isobar-major {
+    stroke-width: 1.7px;
+    stroke-opacity: 0.92;
+}
+/* H / L 中心标注：描边用深色，压在密集等压线上也读得清 */
+.pressure-center-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    paint-order: stroke fill;
+    stroke: #050b16;
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    opacity: 0.92;
+    pointer-events: none;
+}
+.control-btn {
+    background-color: #4a5568;
+    color: #cbd5e0;
+}.control-btn:disabled {
+    background-color: #374151;
+    color: #9ca3af;
+    cursor: not-allowed;
+}
+.control-btn.active {
+    background-color: #4299e1;
+    color: white;
+}
+
+/* 自定义路线 */
+.custom-route {
+    fill: none;
+    stroke: #22d3ee;
+    stroke-width: 2px;
+    stroke-dasharray: 6 4;
+    stroke-opacity: 0.9;
+}
+.waypoint {
+    cursor: grab;
+}
+
+/* [新增] 缩放范围放宽到 0.1×–4× 后，线宽若跟着相机走：放大 4× 时路径会糊成 1cm 宽色带，
+   缩小到 0.1× 时经纬网细到看不见。这里统一让描边保持屏幕像素恒定。 */
+.graticule,
+.land,
+.storm-track,
+.forecast-track,
+.forecast-cone,
+.wind-radii,
+.isobar,
+.isobar-low,
+.custom-route,
+.waypoint,
+.waypoint-label,
+.storm-marker,
+.subtropical-high-edge,
+.subtropical-high-inner {
+    vector-effect: non-scaling-stroke;
+}
+.waypoint:active {
+    cursor: grabbing;
+}
+.waypoint-label {
+    fill: #22d3ee;
+    font-size: 10px;
+    font-weight: bold;
+    paint-order: stroke;
+    stroke: #0f172a;
+    stroke-width: 2px;
+}
+
+/* ---------------- 地图交互：缩放 / 平移 / 路线编辑 ---------------- */
+#map-container {
+    background: #111827;          /* 海洋底色（原先由 SVG 里的 rect 承担） */
+}
+.map-svg {
+    display: block;
+    cursor: grab;
+    touch-action: none;           /* 触屏双指缩放交给 d3.zoom */
+}
+.map-svg:active { cursor: grabbing; }
+#map-container.route-editing .map-svg { cursor: crosshair; }
+
+/* 装饰性图层不拦截鼠标，避免挡住路线点的点击/拖动 */
+.layer-basin,
+.layer-high,
+.layer-pressure,
+.layer-radii,
+.layer-forecast,
+.layer-track {
+    pointer-events: none;
+}
+.waypoint {
+    pointer-events: auto;
+}
+/* 折线与编号文字不拦截鼠标，保证圆点可点可拖 */
+.custom-route,
+.waypoint-label {
+    pointer-events: none;
+}
+
+.map-zoom-controls {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.map-zoom-controls button {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: rgba(31, 41, 55, 0.85);
+    color: #cbd5e0;
+    border: 1px solid #4a5568;
+    border-radius: 8px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+}
+.map-zoom-controls button:hover {
+    background: #4299e1;
+    border-color: #4299e1;
+    color: #fff;
+}
+.map-zoom-controls button:active { transform: scale(0.94); }
+.zoom-level {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    line-height: 1.2;
+    color: #9ca3af;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0,0,0,.6);
+}
+
+/* 控制区在按钮较多（如进入路线模式）时换行，而不是被压扁导致文字截断 */
+#control-row {
+    flex-wrap: wrap;
+}
+#control-row > * {
+    flex: 0 0 auto;
+}
+#control-row select {
+    min-width: 7.5rem;
+}
+
+/* 地图左下角的常驻操作提示（不拦截鼠标，避免影响拖拽） */
+/* [新增] 路线提示条被拒绝打点时的告警态 */
+/* [修复] 强制电脑 UA（视口固定 1280px）后，触摸拖动滑杆会被浏览器当成页面平移，
+   表现为"滑杆滑不动、界面在动"。touch-action: none 把手势全部交给滑杆本身。 */
+/* [修复] 删掉"返回主页"后标题上移，小屏上会钻到右上角设置齿轮下面；
+   给标题留出左右安全边距，让它自己换行 */
+@media (max-width: 640px) {
+    header h1 {
+        padding-left: 1.25rem;
+        padding-right: 2.75rem;
+        line-height: 1.3;
+    }
+}
+input[type="range"] {
+    touch-action: none;
+    -ms-touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+/* 设置菜单自身滚动时不连锁带动页面滚动 */
+#settingsMenu {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+.route-hint-alert {
+    color: #fbbf24 !important;
+    background: rgba(127, 29, 29, 0.72) !important;
+}
+.map-legend {
+    position: absolute;
+    left: 8px;
+    top: 136px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #fcd34d;
+    background: rgba(17, 24, 39, 0.55);
+    border-radius: 6px;
+    pointer-events: none;
+    user-select: none;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+.map-legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(249, 115, 22, 0.22);
+    border: 1.5px solid #fb923c;
+    box-shadow: 0 0 6px rgba(245, 158, 11, 0.35);
+}
+.map-hint {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    z-index: 4;
+    padding: 2px 7px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #9ca3af;
+    background: rgba(17, 24, 39, 0.55);
+    border-radius: 6px;
+    pointer-events: none;
+    user-select: none;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+/* 路线编辑提示在左侧，窄屏时避免两条提示挤在一起 */
+@media (max-width: 640px) {
+    #route-hint { max-width: 60%; }
+}
+
+/* ---------------- 设置面板滑杆：可见进度 + 易抓取的滑块 ---------------- */
+#settingsMenu input[type="range"] {
+    --p: 50%;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 18px;                 /* 加大可点区域，视觉上仍是细轨 */
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+}
+#settingsMenu input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right,
+        #38bdf8 0%, #38bdf8 var(--p),
+        #4b5563 var(--p), #4b5563 100%);
+}
+#settingsMenu input[type="range"]::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: #4b5563;
+}
+#settingsMenu input[type="range"]::-moz-range-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: #38bdf8;
+}
+#settingsMenu input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -5px;             /* (6 - 16) / 2，让滑块居中于轨道 */
+    border-radius: 50%;
+    background: #e5e7eb;
+    border: 2px solid #38bdf8;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+    transition: transform .12s ease, background-color .12s ease;
+}
+#settingsMenu input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #e5e7eb;
+    border: 2px solid #38bdf8;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+}
+#settingsMenu input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.12); }
+#settingsMenu input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.2); background: #38bdf8; }
+#settingsMenu input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(56, 189, 248, .3); }
+#settingsMenu input[type="range"]:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* 数值用等宽数字并预留宽度，拖动时标签不会左右跳动 */
+#settingsMenu label span[id$="Value"] {
+    display: inline-block;
+    min-width: 5.4em;
+    font-variant-numeric: tabular-nums;
+    transition: color .15s ease;
+}
+#settingsMenu input[type="range"]:active + div,
+#settingsMenu input[type="range"]:focus-visible + div {
+    color: #cbd5e1;
+}
+
+/* [新增] 强制电脑 UA 的开关（设置面板最底部） */
+.ua-switch {
+    flex: none;
+    width: 44px;
+    height: 24px;
+    margin-top: 1px;
+    border-radius: 999px;
+    background: #475569;
+    position: relative;
+    transition: background-color .18s ease;
+}
+.ua-switch span {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    transition: transform .18s ease;
+}
+.ua-switch[aria-checked="true"] {
+    background: #06b6d4;
+}
+.ua-switch[aria-checked="true"] span {
+    transform: translateX(20px);
+}
+.ua-switch:focus-visible {
+    outline: 2px solid #22d3ee;
+    outline-offset: 2px;
+}
+
+/* [新增] 时间线滑杆（独立于设置面板内的滑杆样式） */
+.timeline-slider {
+    --p: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 18px;
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+}
+.timeline-slider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, #22d3ee 0%, #22d3ee var(--p), #374151 var(--p), #374151 100%);
+}
+.timeline-slider::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: #374151;
+}
+.timeline-slider::-moz-range-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: #22d3ee;
+}
+.timeline-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    border: 2px solid #0891b2;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+}
+.timeline-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    border: 2px solid #0891b2;
+}
+.timeline-slider:focus-visible {
+    outline: 2px solid #22d3ee;
+    outline-offset: 2px;
+}
+
+/* [新增] 结束模拟按钮（Tailwind 预编译产物里没有 rose 色，单独写） */
+.stop-btn {
+    background-color: #be123c;
+}
+.stop-btn:hover:not(:disabled) {
+    background-color: #9f1239;
+}
+.stop-btn:active:not(:disabled) {
+    background-color: #881337;
+}
+.stop-btn:disabled {
+    opacity: .38;
+    cursor: not-allowed;
+}
+
+
+/* [新增] 模拟结束后"途经线"操作：导出图片 / 删除，并排两枚，窄屏自动换行 */
+.result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+.result-actions button {
+    flex: 1 1 45%;
+    min-width: 7rem;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* [新增] 导出图片时的短暂提示条（不打断操作，2 秒后自动消失） */
+.export-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(8px);
+    z-index: 60;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: #e5e7eb;
+    background: rgba(17, 24, 39, 0.92);
+    border: 1px solid #334155;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+}
+.export-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* [新增] 海域分界线：淡橙虚线 + 小字标注，标出"本海域到此为止" */
+.basin-divider {
+    stroke: #f59e0b;
+    stroke-width: 1;
+    stroke-opacity: 0.45;
+    stroke-dasharray: 7 7;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+}
+.basin-divider-label {
+    fill: #fbbf24;
+    fill-opacity: 0.72;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    paint-order: stroke;
+    stroke: #0b1220;
+    stroke-opacity: 0.85;
+    pointer-events: none;
+    user-select: none;
+}
